@@ -16,7 +16,7 @@ const flat=(a,x,z,y,c,g=.05)=>quad(a,[[x+g,y,z+g],[x+1-g,y,z+g],[x+1-g,y,z+1-g],
 function render(dt){const W=B||S;if(!W)return;const m=W.map,land=GX.W>GX.H,st=!B;const ek=eyesOpen()?1:0;eyeK+=(ek-eyeK)*Math.min(1,dt*7);lateEyes.push([T,ek]);while(lateEyes.length>1&&lateEyes[0][0]<T-3)lateEyes.shift();
  const flare=B&&B.flare&&T-B.flare<.9?1-(T-B.flare)/.9:0;satK+=((B?Math.max(.18,1-B.fallen*.12):1)-satK)*Math.min(1,dt*3);darkK+=((W.dark?.3:1)-darkK)*Math.min(1,dt*2);
  yaw+=(Math.PI/4+yawK*Math.PI/2-yaw)*Math.min(1,dt*9);const tilt=S&&!B&&S.tilt;
- const fo=B&&B.focus?posOf(B.focus,T):st?{x:S.fx,z:S.fz}:{x:m.w/2,z:m.d/2},k=st?.85:land?.18:.6,tx=mix(m.w/2,fo.x,k),tz=mix(m.d/2,fo.z,k);camX+=(tx-camX)*Math.min(1,dt*4);camZ+=(tz-camZ)*Math.min(1,dt*4);
+ const fo=B&&B.focus?posOf(B.focus,T):st?{x:S.fx,z:S.fz}:{x:m.w/2,z:m.d/2},k=st?.85:land?.18:m.w>8?.6:.22,tx=mix(m.w/2,fo.x,k),tz=mix(m.d/2,fo.z,k);camX+=(tx-camX)*Math.min(1,dt*4);camZ+=(tz-camZ)*Math.min(1,dt*4);
  const need=(st?(land?3.9:4.5*GX.H/GX.W*.82):land?m.w*.41+1.1:4.5*GX.H/GX.W*.98)*(tilt?.74:1)*(1-.1*eyeK);camS+=(need-camS)*Math.min(1,dt*2.4);roll+=((tilt?.13:0)+(eyeK>.5?Math.sin(T*.37)*.025:0)-roll)*Math.min(1,dt*1.6);
  const jt=eyeK>.5&&Math.sin(T*2.3)+Math.sin(T*3.7)>1.55?1:0,sh=B&&B.shake&&T-B.shake<.45?(1-(T-B.shake)/.45)*.22:0;
  GX.cam({x:camX+(R(2)-1)*(sh+jt*.05),y:(st?.55:.2)+(R(2)-1)*sh,z:camZ+(R(2)-1)*(sh+jt*.05),yaw,size:camS*(jt?.985:1),roll,lift:st?(land?.3:.36):land?.1:.2});
@@ -69,7 +69,7 @@ function doMenu(k){if(!I||I.busy)return;const u=I.u;if(k=='move')moveMode();else
 /* ---------- panels ---------- */
 const jew=c=>`<i class="j" style="background:${JC[c]}" title="${c} jewel"></i>`;
 const ui={log(s){$('#log').textContent=s},banner(s){const b=$('#banner');b.textContent=s;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');$('#turn').textContent=`${FIGHTS[B.n].n}. Turn ${B.turn}${B.limit?' of '+B.limit:''}${B.vessel?'. Last Vessel '+B.vessel:''}`},
- fight(on){$('#battle').hidden=!on;$('#story').hidden=on;$('#log').textContent=''},
+ fight(on){cur=null;$('#battle').hidden=!on;$('#story').hidden=on;$('#log').textContent=''},
  menu(u,sub){const m=$('#menu');if(!u){m.innerHTML='';$('#unit').innerHTML='';return}const b=(k,t,d='',x='')=>`<button data-k="${k}" ${d?'disabled':''}>${t}${x?`<small>${x}</small>`:''}</button>`,L=u.kind=='luke';$('#unit').innerHTML=`<b>${u.n}</b> Lv ${u.lv} <br>HP ${u.hp}/${u.max}${L?'':` MP ${u.mp}/${u.mpm}`}<br><small>${Object.keys(u.st).map(k=>ST[k]).join(', ')||(L?WEP[u.w].n:u.jew.map(jew).join(''))}</small>`;
   if(sub=='aim')m.innerHTML=b('back','Back');else if(sub=='magic')m.innerHTML=(L?b('eyes',B.eyes?'Close the Eternal Eyes':'Open the Eternal Eyes'):skills(u).map(k=>b('sp:'+k,SP[k].n,SP[k].mp>u.mp,SP[k].mp+' MP')).join(''))+b('back','Back');
   else if(sub=='item')m.innerHTML=Object.keys(ITEM).map(k=>b('it:'+k,ITEM[k].n+' x'+B.items[k],!B.items[k],ITEM[k].d)).join('')+b('back','Back');
